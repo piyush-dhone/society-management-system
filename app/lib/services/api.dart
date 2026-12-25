@@ -135,6 +135,12 @@ class Api {
     });
   }
 
+  // current user's own details (used by the profile page)
+  static Future<Map<String, dynamic>> me() async {
+    final data = await _authGet('/auth/me');
+    return Map<String, dynamic>.from(data as Map);
+  }
+
   // ---------- admin ----------
   static Future<Map<String, dynamic>> society() async {
     final data = await _authGet('/admin/society');

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'api.dart';
-import 'auth_screens.dart';
-import 'home_screens.dart';
+import 'core/session.dart';
+import 'core/theme.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/home/home_shell.dart';
+import 'services/api.dart';
 
 void main() => runApp(const SocietyApp());
 
@@ -12,7 +14,7 @@ class SocietyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'Society Manager',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+        theme: buildAppTheme(),
         home: const Splash(),
       );
 }
@@ -37,12 +39,9 @@ class _SplashState extends State<Splash> {
     final name = await Api.savedName();
     final role = await Api.savedRole();
     if (!mounted) return;
-    Widget next = const LoginScreen();
-    if (token != null && name != null && role != null) {
-      next = role == 'resident'
-          ? ResidentHome(name: name)
-          : AdminHome(name: name, isAdmin: role == 'admin');
-    }
+    final Widget next = (token != null && name != null && role != null)
+        ? HomeShell(user: SessionUser(name: name, role: role))
+        : const LoginScreen();
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => next),
@@ -50,6 +49,7 @@ class _SplashState extends State<Splash> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+      );
 }
