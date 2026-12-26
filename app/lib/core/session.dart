@@ -14,9 +14,14 @@ class SessionUser {
       role == 'admin' ? 'Admin' : (role == 'staff' ? 'Staff' : 'Resident');
 }
 
+/// The society's name. Loaded once after login and updated when the admin
+/// renames the society, so every screen that listens shows the new name at once.
+final ValueNotifier<String> societyName = ValueNotifier<String>('');
+
 /// Clears the saved login and returns to the login screen.
 Future<void> goToLogin(BuildContext context) async {
   await Api.logout();
+  societyName.value = '';
   if (!context.mounted) return;
   Navigator.pushAndRemoveUntil(
     context,

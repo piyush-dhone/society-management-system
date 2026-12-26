@@ -92,3 +92,64 @@ class AppCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       );
 }
+
+/// An icon on a white circle (like the GPay and Gallery icons on a phone).
+class CircleIcon extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color iconColor;
+  const CircleIcon(
+    this.icon, {
+    super.key,
+    this.size = 40,
+    this.iconColor = AppColors.primary,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(icon, size: size * 0.55, color: iconColor),
+      );
+}
+
+/// Tappable CircleIcon (used for the menu button in the top bar).
+class CircleIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final double size;
+  const CircleIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.size = 40,
+  });
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: CircleIcon(icon, size: size),
+          ),
+        ),
+      );
+}

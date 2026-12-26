@@ -84,6 +84,15 @@ class Api {
     return _handle(res);
   }
 
+  static Future<dynamic> _authPut(String path, Map<String, dynamic> body) async {
+    final res = await http.put(
+      Uri.parse('$baseUrl$path'),
+      headers: await _headers(auth: true),
+      body: jsonEncode(body),
+    );
+    return _handle(res);
+  }
+
   static Future<dynamic> _authDelete(String path) async {
     final res = await http.delete(
       Uri.parse('$baseUrl$path'),
@@ -139,6 +148,19 @@ class Api {
   static Future<Map<String, dynamic>> me() async {
     final data = await _authGet('/auth/me');
     return Map<String, dynamic>.from(data as Map);
+  }
+
+  // ---------- society ----------
+  // any logged-in user: {name} (+ {code} for admin and staff)
+  static Future<Map<String, dynamic>> societyInfo() async {
+    final data = await _authGet('/society');
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  // admin only
+  static Future<String> renameSociety(String name) async {
+    final data = await _authPut('/society', {'name': name});
+    return data['name'] as String;
   }
 
   // ---------- admin ----------
