@@ -14,20 +14,21 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  Map<String, dynamic>? society;
+  String code = ''; // only admin and staff receive the society code
   String? error;
 
   @override
   void initState() {
     super.initState();
-    if (widget.user.isManager) _load();
+    _load();
   }
 
   Future<void> _load() async {
     try {
-      final s = await Api.society();
+      final s = await Api.societyInfo();
       if (!mounted) return;
-      setState(() => society = s);
+      societyName.value = '${s['name'] ?? ''}';
+      setState(() => code = '${s['code'] ?? ''}');
     } catch (e) {
       if (e is ApiException && (e.status == 401 || e.status == 422)) {
         if (!mounted) return;
@@ -40,7 +41,6 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final code = '${society?['code'] ?? ''}';
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -59,31 +59,35 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         const SizedBox(height: 20),
         if (error != null) ErrorBanner(error!),
-        if (widget.user.isManager && society != null) ...[
-          AppCard(
-            child: Row(
-              children: [
-                const Icon(Icons.apartment, color: AppColors.primary, size: 32),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${society?['name'] ?? ''}',
+        AppCard(
+          child: Row(
+            children: [
+              const CircleIcon(Icons.apartment, size: 48, iconColor: AppColors.pink),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ValueListenableBuilder<String>(
+                      valueListenable: societyName,
+                      builder: (context, name, _) => Text(
+                        name.isEmpty ? 'Your society' : name,
                         style: const TextStyle(
                           color: AppColors.ink,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                    ),
+                    if (code.isNotEmpty)
                       Text(
                         'Society code: $code',
                         style: const TextStyle(color: AppColors.hint),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
+              ),
+              if (code.isNotEmpty)
                 IconButton(
                   icon: const Icon(Icons.copy, color: AppColors.primary),
                   tooltip: 'Copy code',
@@ -94,11 +98,10 @@ class _DashboardPageState extends State<DashboardPage> {
                     );
                   },
                 ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
-        ],
+        ),
+        const SizedBox(height: 12),
         const AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

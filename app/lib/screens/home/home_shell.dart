@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../services/api.dart';
+import '../../widgets/app_widgets.dart';
 import '../pages/profile_page.dart';
 import 'nav_items.dart';
 
@@ -20,6 +22,26 @@ class _HomeShellState extends State<HomeShell> {
   late final List<NavItem> items = navItemsFor(widget.user.role);
   int index = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadSociety();
+  }
+
+  /// Loads the society name once, so the side menu and pages can show it.
+  Future<void> _loadSociety() async {
+    try {
+      final s = await Api.societyInfo();
+      societyName.value = '${s['name'] ?? ''}';
+    } catch (e) {
+      if (e is ApiException && (e.status == 401 || e.status == 422)) {
+        if (!mounted) return;
+        await goToLogin(context);
+      }
+      // any other error: keep the default title
+    }
+  }
+
   Widget _buildDrawer() {
     return Drawer(
       child: SafeArea(
@@ -30,18 +52,23 @@ class _HomeShellState extends State<HomeShell> {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
               child: Row(
                 children: [
-                  const Icon(Icons.apartment, color: Colors.white, size: 36),
+                  const CircleIcon(Icons.apartment, size: 48),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Society Manager',
-                          style: TextStyle(
-                            color: AppColors.ink,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                        ValueListenableBuilder<String>(
+                          valueListenable: societyName,
+                          builder: (context, name, _) => Text(
+                            name.isEmpty ? 'Society Manager' : name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         Text(
@@ -71,7 +98,7 @@ class _HomeShellState extends State<HomeShell> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      leading: Icon(item.icon, color: AppColors.pink),
+                      leading: CircleIcon(item.icon, iconColor: AppColors.pink),
                       title: Text(
                         item.label,
                         style: TextStyle(
@@ -99,12 +126,20 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final item = items[index];
     return Scaffold(
-      // the menu (three lines) button on the top left appears automatically
-      // because this Scaffold has a drawer
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: Builder(
+          builder: (ctx) => Center(
+            child: CircleIconButton(
+              icon: Icons.menu,
+              tooltip: 'Menu',
+              onPressed: () => Scaffold.of(ctx).openDrawer(),
+            ),
+          ),
+        ),
         actions: [
           ProfileMenu(user: widget.user),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
         ],
       ),
       drawer: _buildDrawer(),
@@ -136,7 +171,6 @@ class ProfileMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.person_outline, size: 30),
       tooltip: 'Account',
       offset: const Offset(0, 48),
       color: AppColors.card,
@@ -183,6 +217,10 @@ class ProfileMenu extends StatelessWidget {
           child: _row(Icons.logout, 'Logout'),
         ),
       ],
+      child: const Padding(
+        padding: EdgeInsets.all(4),
+        child: CircleIcon(Icons.person_outline),
+      ),
     );
   }
 }

@@ -98,6 +98,13 @@ class _RegisterSocietyScreenState extends State<RegisterSocietyScreen> {
             child: Column(
               children: [
                 formField(society, 'Society / apartment name'),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'You can rename it later from Settings.',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                ),
                 formField(name, 'Your name (admin)'),
                 formField(email, 'Email', type: TextInputType.emailAddress),
                 formField(pass, 'Password', obscure: true),

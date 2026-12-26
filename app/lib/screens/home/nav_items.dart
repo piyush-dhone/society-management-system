@@ -3,6 +3,7 @@ import '../../core/session.dart';
 import '../pages/dashboard_page.dart';
 import '../pages/members_page.dart';
 import '../pages/placeholder_page.dart';
+import '../pages/settings_page.dart';
 
 /// One entry in the side menu.
 class NavItem {
@@ -89,10 +90,7 @@ final List<NavItem> allNavItems = [
     label: 'Settings',
     icon: Icons.settings_outlined,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Settings',
-      icon: Icons.settings_outlined,
-    ),
+    builder: (c, u) => SettingsPage(user: u),
   ),
 ];
 
