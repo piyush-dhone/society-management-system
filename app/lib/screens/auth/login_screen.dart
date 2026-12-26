@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/session.dart';
-import '../../core/theme.dart';
 import '../../services/api.dart';
 import '../../widgets/app_widgets.dart';
 import '../home/home_shell.dart';
@@ -65,15 +64,13 @@ class _LoginScreenState extends State<LoginScreen> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 children: [
-                  Container(
-                    width: 92,
-                    height: 92,
-                    decoration: const BoxDecoration(
-                      color: AppColors.lilac,
-                      shape: BoxShape.circle,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      width: 104,
+                      height: 104,
                     ),
-                    child: const Icon(Icons.apartment,
-                        size: 48, color: Colors.white),
                   ),
                   const SizedBox(height: 18),
                   const Text(
