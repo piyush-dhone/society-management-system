@@ -282,4 +282,41 @@ class Api {
   static Future<void> addVisitor(Map<String, dynamic> fields) async {
     await _authPost('/visitors', fields);
   }
+
+  // ---------- events ----------
+  static Future<List<Map<String, dynamic>>> events() async {
+    final data = await _authGet('/events');
+    return (data as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  static Future<void> saveEvent(int? id, Map<String, dynamic> fields) async {
+    if (id == null) {
+      await _authPost('/events', fields);
+    } else {
+      await _authPut('/events/$id', fields);
+    }
+  }
+
+  static Future<void> deleteEvent(int id) async {
+    await _authDelete('/events/$id');
+  }
+
+  // ---------- maintenance bills ----------
+  static Future<List<Map<String, dynamic>>> bills() async {
+    final data = await _authGet('/bills');
+    return (data as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  static Future<void> addBills(String title, int? amount, String dueDate) async {
+    await _authPost(
+        '/bills', {'title': title, 'amount': amount, 'due_date': dueDate});
+  }
+
+  static Future<void> setBillPaid(int id, bool paid) async {
+    await _authPut('/bills/$id/paid', {'paid': paid});
+  }
 }

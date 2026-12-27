@@ -3,8 +3,9 @@ import '../../core/session.dart';
 import '../pages/announcements_page.dart';
 import '../pages/complaints_page.dart';
 import '../pages/dashboard_page.dart';
+import '../pages/events_page.dart';
+import '../pages/maintenance_page.dart';
 import '../pages/members_page.dart';
-import '../pages/placeholder_page.dart';
 import '../pages/settings_page.dart';
 import '../pages/visitors_page.dart';
 
@@ -54,10 +55,7 @@ final List<NavItem> allNavItems = [
     label: 'Maintenance',
     icon: Icons.pie_chart_outline_rounded,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Maintenance',
-      icon: Icons.pie_chart_outline_rounded,
-    ),
+    builder: (c, u) => MaintenancePage(user: u),
   ),
   NavItem(
     label: 'Complaints',
@@ -69,10 +67,7 @@ final List<NavItem> allNavItems = [
     label: 'Events',
     icon: Icons.event_outlined,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Events',
-      icon: Icons.event_outlined,
-    ),
+    builder: (c, u) => EventsPage(user: u),
   ),
   NavItem(
     label: 'Visitors',
