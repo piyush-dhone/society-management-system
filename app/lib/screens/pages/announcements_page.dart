@@ -85,16 +85,11 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
     return '${d.day}/${d.month}/${d.year}';
   }
 
-  Widget tile(Map<String, dynamic> a) => ListTile(
-        title: Text(
-          '${a['title']}',
-          style: const TextStyle(
-              color: AppColors.ink, fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text(
-          '${a['body']}\n${a['author']}, ${date('${a['created_at']}')}',
-          style: const TextStyle(color: AppColors.hint),
-        ),
+  Widget tile(Map<String, dynamic> a) => RecordCard(
+        icon: Icons.campaign_outlined,
+        title: '${a['title']}',
+        body: '${a['body']}',
+        details: ['Posted by ${a['author']} on ${niceDate(a['created_at'])}'],
         trailing: widget.user.isManager
             ? PopupMenuButton<String>(
                 onSelected: (v) => v == 'edit' ? openForm(a) : delete(a),
@@ -128,13 +123,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                   children: [
                     if (error != null) ErrorBanner(error!),
                     if (error == null && items.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 48),
-                        child: Center(
-                          child: Text('No announcements yet',
-                              style: TextStyle(color: AppColors.hint)),
-                        ),
-                      ),
+                      const EmptyState(Icons.campaign_outlined, 'No announcements yet'),
                     ...items.map(tile),
                   ],
                 ),

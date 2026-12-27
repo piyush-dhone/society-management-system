@@ -153,3 +153,110 @@ class CircleIconButton extends StatelessWidget {
         ),
       );
 }
+
+/// "2027-01-05" or a timestamp shown as "5 Jan 2027".
+String niceDate(Object? iso) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+  final d = DateTime.parse('$iso').toLocal();
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
+}
+
+/// One item in any list: icon, title, optional tag, text and details.
+class RecordCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? tag;
+  final Color tagColor;
+  final String body;
+  final List<String> details;
+  final Widget? trailing;
+  const RecordCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.tag,
+    this.tagColor = AppColors.primary,
+    this.body = '',
+    this.details = const [],
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2)),
+          ],
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleIcon(icon, size: 38, iconColor: AppColors.pink),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                        color: AppColors.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold)),
+                if (tag != null)
+                  Container(
+                    margin: const EdgeInsets.only(top: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: tagColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(tag!,
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 12)),
+                  ),
+                if (body.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(body,
+                        style: const TextStyle(color: AppColors.ink)),
+                  ),
+                for (final line in details)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(line,
+                        style: const TextStyle(
+                            color: AppColors.hint, fontSize: 13)),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ]),
+      );
+}
+
+/// Friendly message for an empty list.
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  const EmptyState(this.icon, this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(children: [
+          CircleIcon(icon, size: 64),
+          const SizedBox(height: 12),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.hint)),
+        ]),
+      );
+}

@@ -138,31 +138,26 @@ class _EventsPageState extends State<EventsPage> {
   }
 
   Widget tile(Map<String, dynamic> e) {
-    final start = '${e['start_date']}', end = '${e['end_date']}';
-    var when = start == end ? start : '$start to $end';
-    if (e['start_time'] != null) {
-      when += ', ${e['start_time']}';
-      if (e['end_time'] != null) when += ' to ${e['end_time']}';
-    } else {
-      when += ', all day';
-    }
-    final details = '${e['details']}';
-    return ListTile(
-      title: Text('${e['title']}',
-          style: const TextStyle(
-              color: AppColors.ink, fontWeight: FontWeight.bold)),
-      subtitle: Text(details.isEmpty ? when : '$when\n$details',
-          style: const TextStyle(color: AppColors.hint)),
+    final start = niceDate(e['start_date']), end = niceDate(e['end_date']);
+    return RecordCard(
+      icon: Icons.event_outlined,
+      title: '${e['title']}',
+      tag: start == end ? start : '$start to $end',
+      body: '${e['details']}',
+      details: [
+        e['start_time'] == null
+            ? 'All day'
+            : '${e['start_time']} to ${e['end_time'] ?? '24:00'}',
+      ],
       trailing: widget.user.isManager
-          ? PopupMenuButton<String>(
-              onSelected: (v) =>
-                  v == 'edit' ? openForm(e) : delete(e['id'] as int),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                PopupMenuItem(value: 'delete', child: Text('Delete')),
-              ],
-            )
-          : null,
+            ? PopupMenuButton<String>(
+                onSelected: (v) => v == 'edit' ? openForm(e) : delete(e['id'] as int),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                ],
+              )
+            : null,
     );
   }
 
@@ -192,10 +187,7 @@ class _EventsPageState extends State<EventsPage> {
                     if (error != null) ErrorBanner(error!),
                     calendar(),
                     if (shown.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: Text('No events this month')),
-                      ),
+                      const EmptyState(Icons.event_outlined, 'No events this month'),
                     ...shown.map(tile),
                   ],
                 ),

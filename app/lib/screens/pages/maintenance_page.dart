@@ -67,22 +67,22 @@ class _MaintenancePageState extends State<MaintenancePage> {
 
   Widget tile(Map<String, dynamic> b) {
     final paid = b['paid'] == true;
-    return ListTile(
-      title: Text('${b['title']}: ₹${b['amount']}',
-          style: const TextStyle(
-              color: AppColors.ink, fontWeight: FontWeight.bold)),
-      subtitle: Text(
-          '${b['resident']}, flat ${b['flat_number'] ?? '-'}\n'
-          '${paid ? 'Paid' : 'Unpaid'}, due ${b['due_date']}',
-          style: const TextStyle(color: AppColors.hint)),
+    return RecordCard(
+      icon: Icons.receipt_long_outlined,
+      title: '${b['title']}: ₹${b['amount']}',
+      tag: paid ? 'PAID' : 'UNPAID',
+      tagColor: paid ? const Color(0xFF2E7D32) : AppColors.pink,
+      details: [
+        '${b['resident']}, flat ${b['flat_number'] ?? '-'}',
+        'Due ${niceDate(b['due_date'])}',
+      ],
       // only the admin can tick a bill off
       trailing: isAdmin
           ? Checkbox(
               value: paid,
               onChanged: (v) => setPaid(b['id'] as int, v ?? false),
             )
-          : Icon(paid ? Icons.check_circle : Icons.pending_outlined,
-              color: AppColors.pink),
+          : null,
     );
   }
 
@@ -119,6 +119,8 @@ class _MaintenancePageState extends State<MaintenancePage> {
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold)),
                       ),
+                    if (error == null && items.isEmpty)
+                      const EmptyState(Icons.receipt_long_outlined, 'No bills yet'),
                     ...items.map(tile),
                   ],
                 ),

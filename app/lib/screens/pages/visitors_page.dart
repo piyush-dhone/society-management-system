@@ -53,19 +53,16 @@ class _VisitorListState extends State<VisitorList> {
 
   Widget tile(Map<String, dynamic> v) {
     final vehicle = '${v['vehicle'] ?? ''}';
-    return ListTile(
-      leading: const Icon(Icons.how_to_reg_outlined, color: AppColors.pink),
-      title: Text(
-        '${v['name']}, ${v['visit_date']}',
-        style:
-            const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold),
-      ),
-      subtitle: Text(
-        '${v['purpose']}\nPhone ${v['phone']}'
-        '${vehicle.isEmpty ? '' : ', vehicle $vehicle'}\n'
+    return RecordCard(
+      icon: Icons.how_to_reg_outlined,
+      title: '${v['name']}',
+      tag: niceDate(v['visit_date']),
+      body: '${v['purpose']}',
+      details: [
         'Visiting ${v['host']}, flat ${v['flat_number'] ?? '-'}',
-        style: const TextStyle(color: AppColors.hint),
-      ),
+        'Phone: ${v['phone']}',
+        if (vehicle.isNotEmpty) 'Vehicle: $vehicle',
+      ],
     );
   }
 
@@ -81,13 +78,7 @@ class _VisitorListState extends State<VisitorList> {
                   children: [
                     if (error != null) ErrorBanner(error!),
                     if (error == null && items.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 48),
-                        child: Center(
-                          child: Text('No visitors yet',
-                              style: TextStyle(color: AppColors.hint)),
-                        ),
-                      ),
+                      const EmptyState(Icons.how_to_reg_outlined, 'No visitors yet'),
                     ...items.map(tile),
                   ],
                 ),
