@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../core/session.dart';
+import '../pages/announcements_page.dart';
+import '../pages/complaints_page.dart';
 import '../pages/dashboard_page.dart';
 import '../pages/members_page.dart';
 import '../pages/placeholder_page.dart';
 import '../pages/settings_page.dart';
+import '../pages/visitors_page.dart';
 
 /// One entry in the side menu.
 class NavItem {
@@ -45,10 +48,7 @@ final List<NavItem> allNavItems = [
     label: 'Announcements',
     icon: Icons.notifications_none_rounded,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Announcements',
-      icon: Icons.notifications_none_rounded,
-    ),
+    builder: (c, u) => AnnouncementsPage(user: u),
   ),
   NavItem(
     label: 'Maintenance',
@@ -63,10 +63,7 @@ final List<NavItem> allNavItems = [
     label: 'Complaints',
     icon: Icons.report_problem_outlined,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Complaints',
-      icon: Icons.report_problem_outlined,
-    ),
+    builder: (c, u) => ComplaintsPage(user: u),
   ),
   NavItem(
     label: 'Events',
@@ -81,10 +78,7 @@ final List<NavItem> allNavItems = [
     label: 'Visitors',
     icon: Icons.how_to_reg_outlined,
     roles: _everyone,
-    builder: (c, u) => const PlaceholderPage(
-      title: 'Visitors',
-      icon: Icons.how_to_reg_outlined,
-    ),
+    builder: (c, u) => VisitorsPage(user: u),
   ),
   NavItem(
     label: 'Settings',

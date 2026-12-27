@@ -46,8 +46,8 @@ def create_user(role):
             return None, (jsonify(error=f"{field} is required"), 400)
     if len(d["password"]) < 4:
         return None, (jsonify(error="Password must be at least 4 characters"), 400)
-    email = d["email"].strip()
-    if User.query.filter_by(email=email).first():
+    email = d["email"].strip().lower()
+    if User.query.filter(db.func.lower(User.email) == email).first():
         return None, (jsonify(error="Email already used"), 400)
     user = User(
         society_id=g.user.society_id,

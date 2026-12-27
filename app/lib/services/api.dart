@@ -227,4 +227,59 @@ class Api {
   static Future<void> removeStaff(int id) async {
     await _authDelete('/admin/staff/$id');
   }
+
+  // ---------- announcements ----------
+  static Future<List<Map<String, dynamic>>> announcements() async {
+    final data = await _authGet('/announcements');
+    return (data as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  // id == null creates a new one (admin and staff only)
+  static Future<void> saveAnnouncement(int? id, String title, String body) async {
+    final fields = {'title': title, 'body': body};
+    if (id == null) {
+      await _authPost('/announcements', fields);
+    } else {
+      await _authPut('/announcements/$id', fields);
+    }
+  }
+
+  static Future<void> deleteAnnouncement(int id) async {
+    await _authDelete('/announcements/$id');
+  }
+
+  // ---------- complaints ----------
+  static Future<List<Map<String, dynamic>>> complaints() async {
+    final data = await _authGet('/complaints');
+    return (data as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  // residents only
+  static Future<void> addComplaint(String title, String body, bool isPrivate) async {
+    await _authPost('/complaints',
+        {'title': title, 'body': body, 'is_private': isPrivate});
+  }
+
+  // staff and admin only
+  static Future<void> setComplaintStatus(int id, String status) async {
+    await _authPut('/complaints/$id/status', {'status': status});
+  }
+
+  // ---------- visitors ----------
+  // staff and admin only
+  static Future<List<Map<String, dynamic>>> visitors() async {
+    final data = await _authGet('/visitors');
+    return (data as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+  }
+
+  // residents only
+  static Future<void> addVisitor(Map<String, dynamic> fields) async {
+    await _authPost('/visitors', fields);
+  }
 }
