@@ -15,9 +15,18 @@ def create_app():
     from routes.auth import auth_bp
     from routes.admin import admin_bp
     from routes.society import society_bp
+    from routes.announcements import announcements_bp
+    from routes.complaints import complaints_bp
+    from routes.visitors import visitors_bp
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(society_bp, url_prefix="/society")
+
+    app.register_blueprint(announcements_bp, url_prefix="/announcements")
+
+    app.register_blueprint(complaints_bp, url_prefix="/complaints")
+
+    app.register_blueprint(visitors_bp, url_prefix="/visitors")
 
     @app.get("/")
     def home():

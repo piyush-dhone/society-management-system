@@ -16,6 +16,7 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   String code = ''; // only admin and staff receive the society code
   String? error;
+  late final Future<List<Map<String, dynamic>>> latest = Api.announcements();
 
   @override
   void initState() {
@@ -102,25 +103,41 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
         ),
         const SizedBox(height: 12),
-        const AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Your society at a glance',
-                style: TextStyle(
-                  color: AppColors.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Announcements, dues and complaints will show up here. '
-                'Open the menu (top left) to explore.',
-                style: TextStyle(color: AppColors.hint),
-              ),
-            ],
+        AppCard(
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: latest,
+            builder: (context, snap) {
+              final list = snap.data ?? [];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Latest announcements',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (snap.connectionState != ConnectionState.done)
+                    const LinearProgressIndicator()
+                  else if (snap.hasError)
+                    const Text('Could not load announcements',
+                        style: TextStyle(color: AppColors.hint))
+                  else if (list.isEmpty)
+                    const Text('Nothing posted yet',
+                        style: TextStyle(color: AppColors.hint)),
+                  for (final a in list.take(3))
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${a['title']}'),
+                      subtitle: Text('${a['body']}',
+                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],
