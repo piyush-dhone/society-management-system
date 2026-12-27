@@ -63,21 +63,22 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
   }
 
   Widget tile(Map<String, dynamic> c) {
-    final d = DateTime.parse('${c['created_at']}').toLocal();
     final private = c['is_private'] == true;
-    return ListTile(
-      leading: Icon(private ? Icons.lock_outline : Icons.public,
-          color: AppColors.pink),
-      title: Text(
-        '${c['title']}',
-        style:
-            const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold),
-      ),
-      subtitle: Text(
-        '${c['body']}\nStatus: ${c['status']}\n${private ? 'Private' : 'Public'}, ${c['author']}, '
-        'flat ${c['flat_number'] ?? '-'}, ${d.day}/${d.month}/${d.year}',
-        style: const TextStyle(color: AppColors.hint),
-      ),
+    final status = '${c['status']}';
+    return RecordCard(
+      icon: private ? Icons.lock_outline : Icons.public,
+      title: '${c['title']}',
+      tag: status.toUpperCase(),
+      tagColor: status == 'resolved'
+          ? const Color(0xFF2E7D32)
+          : status == 'in progress'
+              ? const Color(0xFFB26A00)
+              : AppColors.pink,
+      body: '${c['body']}',
+      details: [
+        '${c['author']}, flat ${c['flat_number'] ?? '-'}',
+        '${private ? 'Private' : 'Public'}, filed on ${niceDate(c['created_at'])}',
+      ],
       trailing: widget.user.isManager
           ? PopupMenuButton<String>(
               tooltip: 'Change status',
@@ -114,13 +115,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                   children: [
                     if (error != null) ErrorBanner(error!),
                     if (error == null && items.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 48),
-                        child: Center(
-                          child: Text('No complaints yet',
-                              style: TextStyle(color: AppColors.hint)),
-                        ),
-                      ),
+                      const EmptyState(Icons.report_problem_outlined, 'No complaints yet'),
                     ...items.map(tile),
                   ],
                 ),

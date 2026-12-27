@@ -50,3 +50,22 @@ class Visitor(db.Model):
     purpose = db.Column(db.String(200), nullable=False)
     vehicle = db.Column(db.String(20))
     visit_date = db.Column(db.Date, nullable=False)
+
+class Event(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    society_id = db.Column(db.Integer, db.ForeignKey("society.id"), nullable=False)
+    title = db.Column(db.String(100), nullable=False)
+    details = db.Column(db.Text)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.Time)   # empty = all day
+    end_time = db.Column(db.Time)
+
+class Bill(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    society_id = db.Column(db.Integer, db.ForeignKey("society.id"), nullable=False)
+    resident_id = db.Column(db.Integer, nullable=False)
+    title = db.Column(db.String(100), nullable=False)
+    amount = db.Column(db.Integer, nullable=False)   # whole rupees
+    due_date = db.Column(db.Date, nullable=False)
+    paid = db.Column(db.Boolean, nullable=False, default=False)

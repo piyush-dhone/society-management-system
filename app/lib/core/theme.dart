@@ -39,6 +39,20 @@ ThemeData buildAppTheme() {
       actionsIconTheme: IconThemeData(color: AppColors.appBarContent),
     ),
     drawerTheme: const DrawerThemeData(backgroundColor: AppColors.lilac),
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.ink,
+      contentTextStyle: TextStyle(color: Colors.white),
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    popupMenuTheme: const PopupMenuThemeData(color: Colors.white),
+    timePickerTheme: const TimePickerThemeData(backgroundColor: Colors.white),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.white,
+      showDragHandle: true,
+    ),
+    progressIndicatorTheme:
+        const ProgressIndicatorThemeData(color: AppColors.pink),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: AppColors.pink,
       foregroundColor: Colors.white,
